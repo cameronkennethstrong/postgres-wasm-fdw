@@ -1,33 +1,34 @@
-# Postgres Wasm FDW [Template]
+# Bill.com Wasm FDW (MVP Scaffold)
 
-This project demostrates how to create a Postgres Foreign Data Wrapper with Wasm, using the [Wrappers framework](https://github.com/supabase/wrappers).
+Custom WebAssembly FDW scaffold for integrating Bill.com vendor data into Supabase using `wrappers`.
 
-This example reads the [realtime GitHub events](https://api.github.com/events) into a Postgres database. 
+This repository is based on the `supabase-community/postgres-wasm-fdw` template and adapted for a Bill.com-focused build path.
 
-## Project Structure
+## MVP scope
 
-```bash
-├── src
-│   └── lib.rs              # The package source code. We will implement the FDW logic, in this file.
-├── supabase-wrappers-wit   # The Wasm Interface Type provided by Supabase. See below for a detailed description.
-│   ├── http.wit
-│   ├── jwt.wit
-│   ├── routines.wit
-│   ├── stats.wit
-│   ├── time.wit
-│   ├── types.wit
-│   ├── utils.wit
-│   └── world.wit
-└── wit                     # The WIT interface this project will use to build the Wasm package.
-    └── world.wit
-```
+- HTTP-based read-only FDW scan path
+- Server-level auth option (`auth_token`)
+- Table-level endpoint option (`endpoint`) for remote object selection
+- Flexible response parsing from JSON array/object envelopes (`data`, `results`, `vendors`)
 
-A [Wasm Interface Type](https://github.com/bytecodealliance/wit-bindgen) (WIT) defines the interfaces between the Wasm FDW (guest) and the Wasm runtime (host). For example, the `http.wit` defines the HTTP related types and functions can be used in the guest, and the `routines.wit` defines the functions the guest needs to implement.
+## Current status
 
-## Getting started
+- Scaffold implemented on branch: `billcom-mvp`
+- Not yet production-ready for Bill.com API specifics (OAuth flow, pagination semantics, schema-specific transforms)
 
-To get started, visit the [Wasm FDW developing guide](https://fdw.dev/guides/create-wasm-wrapper/).
+## Build
 
-## License
+See the Wasm wrapper dev guide: https://fdw.dev/guides/create-wasm-wrapper/
 
-[Apache License Version 2.0](./LICENSE)
+Typical local workflow is:
+
+1. Build Wasm component from this crate.
+2. Publish package artifact.
+3. Install package in Supabase Wrappers and create foreign server/tables in a private schema.
+
+## Planned next steps
+
+1. Add Bill.com auth flow handling (likely OAuth token lifecycle via Vault-backed helper function).
+2. Implement endpoint-specific row mapping for `vendors`.
+3. Add pagination and retry/backoff strategy.
+4. Add deterministic column coercion and error telemetry.
